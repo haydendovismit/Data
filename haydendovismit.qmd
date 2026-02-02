@@ -1,0 +1,47 @@
+---
+title: "HaydenDovi-Smit.QMD"
+format: html
+---
+
+```{python}
+import pandas as pd
+import statsmodels.formula.api as smf
+
+od = pd.read_csv("2024_offense_data.csv",header=1)
+od = od.iloc[:-3]
+
+print(od.columns)
+
+od = od.rename(columns={"TO%": "TO_pct"})
+
+gos = smf.ols("Pts ~ TO_pct", data=od).fit()
+gos.summary()
+
+```
+```{python}
+#| label: hist-runs
+#| echo: true
+
+plt.figure()
+plt.hist(od["Pts"])
+plt.xlabel("Pts")
+plt.ylabel("Pts")
+plt.title("Histogram of Points")
+plt.show()
+```
+```{python}
+#| label: scatter-pts-vs-to_pct
+#| echo: true
+
+plt.figure()
+plt.scatter(od["TO_pct"], od["Pts"])
+plt.xlabel("Turnover Percentage")
+plt.ylabel("Pts")
+plt.title("Points vs Turnover percentage")
+
+# Add Regression Line
+x = od["TO_pct"]
+y_hat = gos.params["Intercept"] + gos.params["TO_pct"] * x
+plt.plot(x, y_hat)
+plt.show()
+```
